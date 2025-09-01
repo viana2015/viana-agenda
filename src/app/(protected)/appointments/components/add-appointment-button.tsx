@@ -23,7 +23,7 @@ const AddAppointmentButton = ({
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <Button>
-          <PlusIcon className="h-4 w-4" />
+          <PlusIcon />
           Novo agendamento
         </Button>
       </DialogTrigger>

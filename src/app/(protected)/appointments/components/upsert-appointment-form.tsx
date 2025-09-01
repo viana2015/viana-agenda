@@ -419,7 +419,20 @@ const UpsertAppointmentForm = ({
                         // Não permitir datas passadas (exceto hoje)
                         const today = new Date();
                         today.setHours(0, 0, 0, 0);
-                        return date < today || date < new Date("1900-01-01");
+                        if (date < today || date < new Date("1900-01-01")) {
+                          return true;
+                        }
+
+                        // Se um médico está selecionado, verificar se ele atende neste dia da semana
+                        if (selectedDoctor) {
+                          const dayOfWeek = dayjs(date).day(); // 0 = domingo, 1 = segunda, etc.
+                          return !(
+                            dayOfWeek >= selectedDoctor.availableFromWeekDay &&
+                            dayOfWeek <= selectedDoctor.availableToWeekDay
+                          );
+                        }
+
+                        return false;
                       }}
                       locale={ptBR}
                     />
