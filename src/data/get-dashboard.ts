@@ -17,8 +17,8 @@ interface Params {
 }
 
 export const getDashboard = async ({ from, to, session }: Params) => {
-  const chartStartDate = dayjs().subtract(10, "days").startOf("day").toDate();
-  const chartEndDate = dayjs().add(10, "days").endOf("day").toDate();
+  const chartStartDate = new Date(from);
+  const chartEndDate = new Date(to);
   const [
     [totalRevenue],
     [totalAppointments],
@@ -28,6 +28,7 @@ export const getDashboard = async ({ from, to, session }: Params) => {
     topSpecialties,
     todayAppointments,
     dailyAppointmentsData,
+    dailySpecialtiesData,
   ] = await Promise.all([
     db
       .select({
@@ -132,7 +133,55 @@ export const getDashboard = async ({ from, to, session }: Params) => {
       )
       .groupBy(sql`DATE(${appointmentsTable.date})`)
       .orderBy(sql`DATE(${appointmentsTable.date})`),
+    // Consulta separada para obter a especialidade mais comum por dia
+    db
+      .select({
+        date: sql<string>`DATE(${appointmentsTable.date})`.as("date"),
+        specialty: doctorsTable.specialty,
+        count: count(appointmentsTable.id),
+      })
+      .from(appointmentsTable)
+      .innerJoin(doctorsTable, eq(appointmentsTable.doctorId, doctorsTable.id))
+      .where(
+        and(
+          eq(appointmentsTable.clinicId, session.user.clinic.id),
+          gte(appointmentsTable.date, chartStartDate),
+          lte(appointmentsTable.date, chartEndDate),
+        ),
+      )
+      .groupBy(sql`DATE(${appointmentsTable.date})`, doctorsTable.specialty)
+      .orderBy(
+        sql`DATE(${appointmentsTable.date})`,
+        desc(count(appointmentsTable.id)),
+      ),
   ]);
+
+  // Processar dados de especialidades para obter a especialidade mais comum por dia
+  const specialtyByDate = new Map<
+    string,
+    { specialty: string; count: number }
+  >();
+
+  dailySpecialtiesData.forEach((item) => {
+    const existing = specialtyByDate.get(item.date);
+    if (!existing || item.count > existing.count) {
+      specialtyByDate.set(item.date, {
+        specialty: item.specialty,
+        count: item.count,
+      });
+    }
+  });
+
+  // Combinar dados de agendamentos com especialidades
+  const enhancedDailyAppointmentsData = dailyAppointmentsData.map((item) => {
+    const specialtyData = specialtyByDate.get(item.date);
+    return {
+      ...item,
+      topSpecialty: specialtyData?.specialty || null,
+      topSpecialtyCount: specialtyData?.count || null,
+    };
+  });
+
   return {
     totalRevenue,
     totalAppointments,
@@ -141,6 +190,6 @@ export const getDashboard = async ({ from, to, session }: Params) => {
     topDoctors,
     topSpecialties,
     todayAppointments,
-    dailyAppointmentsData,
+    dailyAppointmentsData: enhancedDailyAppointmentsData,
   };
 };

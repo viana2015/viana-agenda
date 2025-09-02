@@ -21,20 +21,28 @@ interface DailyAppointment {
   date: string;
   appointments: number;
   revenue: number | null;
+  topSpecialty: string | null;
+  topSpecialtyCount: number | null;
 }
 
 interface AppointmentsChartProps {
   dailyAppointmentsData: DailyAppointment[];
+  from: string;
+  to: string;
 }
 
 const AppointmentsChart = ({
   dailyAppointmentsData,
+  from,
+  to,
 }: AppointmentsChartProps) => {
-  // Gerar 21 dias: 10 antes + hoje + 10 depois
-  const chartDays = Array.from({ length: 21 }).map((_, i) =>
-    dayjs()
-      .subtract(10 - i, "days")
-      .format("YYYY-MM-DD"),
+  // Gerar dias baseado no período selecionado
+  const startDate = dayjs(from);
+  const endDate = dayjs(to);
+  const daysDiff = endDate.diff(startDate, "days") + 1;
+
+  const chartDays = Array.from({ length: daysDiff }).map((_, i) =>
+    startDate.add(i, "days").format("YYYY-MM-DD"),
   );
 
   const chartData = chartDays.map((date) => {
@@ -44,6 +52,8 @@ const AppointmentsChart = ({
       fullDate: date,
       appointments: dataForDay?.appointments || 0,
       revenue: Number(dataForDay?.revenue || 0),
+      specialty: Number(dataForDay?.topSpecialtyCount || 0),
+      specialtyName: dataForDay?.topSpecialty || "",
     };
   });
 
@@ -55,6 +65,10 @@ const AppointmentsChart = ({
     revenue: {
       label: "Faturamento",
       color: "#10B981",
+    },
+    specialty: {
+      label: "Especialidade",
+      color: "#F59E0B",
     },
   } satisfies ChartConfig;
 
@@ -91,10 +105,17 @@ const AppointmentsChart = ({
               tickMargin={8}
               tickFormatter={(value) => formatCurrency(value)}
             />
+            <YAxis
+              yAxisId="specialty"
+              orientation="right"
+              tickLine={false}
+              axisLine={false}
+              hide
+            />
             <ChartTooltip
               content={
                 <ChartTooltipContent
-                  formatter={(value, name) => {
+                  formatter={(value, name, props) => {
                     if (name === "revenue") {
                       return (
                         <>
@@ -104,6 +125,22 @@ const AppointmentsChart = ({
                           </span>
                           <span className="font-semibold">
                             {formatCurrency(Number(value))}
+                          </span>
+                        </>
+                      );
+                    }
+                    if (name === "specialty") {
+                      const specialtyName = props?.payload?.specialtyName || "";
+                      return (
+                        <>
+                          <div className="h-3 w-3 rounded bg-[#F59E0B]" />
+                          <span className="text-muted-foreground">
+                            Especialidade:
+                          </span>
+                          <span className="font-semibold">
+                            {specialtyName
+                              ? `${specialtyName} (${value})`
+                              : `${value}`}
                           </span>
                         </>
                       );
@@ -144,6 +181,15 @@ const AppointmentsChart = ({
               dataKey="revenue"
               stroke="var(--color-revenue)"
               fill="var(--color-revenue)"
+              fillOpacity={0.2}
+              strokeWidth={2}
+            />
+            <Area
+              yAxisId="specialty"
+              type="monotone"
+              dataKey="specialty"
+              stroke="var(--color-specialty)"
+              fill="var(--color-specialty)"
               fillOpacity={0.2}
               strokeWidth={2}
             />
