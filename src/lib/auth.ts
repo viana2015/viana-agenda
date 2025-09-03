@@ -9,8 +9,13 @@ import * as schema from "@/db/schema";
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "pg",
-    usePlural: true,
-    schema,
+    usePlural: false,
+    schema: {
+      user: schema.usersTables,
+      session: schema.sessionsTables,
+      account: schema.accountsTables,
+      verification: schema.verificationsTables,
+    },
   }),
   socialProviders: {
     google: {
@@ -20,6 +25,11 @@ export const auth = betterAuth({
   },
   plugins: [
     customSession(async ({ user, session }) => {
+      // Buscar o usuário atualizado do banco de dados para garantir que temos a role correta
+      const currentUser = await db.query.usersTables.findFirst({
+        where: eq(schema.usersTables.id, user.id),
+      });
+
       const clinics = await db.query.usersToClinicsTable.findMany({
         where: eq(schema.usersToClinicsTable.userId, user.id),
         with: {
@@ -33,6 +43,7 @@ export const auth = betterAuth({
         ...session,
         user: {
           ...user,
+          role: currentUser?.role || "user", // Usar a role do banco de dados
           clinic: clinic?.clinicId
             ? {
                 id: clinic?.clinicId,
@@ -43,18 +54,7 @@ export const auth = betterAuth({
       };
     }),
   ],
-  user: {
-    modelName: "usersTable",
-  },
-  session: {
-    modelName: "sessionsTable",
-  },
-  account: {
-    modelName: "accountsTable",
-  },
-  verification: {
-    modelName: "verificationsTable",
-  },
+
   emailAndPassword: {
     enabled: true,
   },

@@ -4,8 +4,10 @@ import {
   ChevronUp,
   LayoutDashboard,
   LogOut,
+  Settings,
   Stethoscope,
   Users,
+  UserCog,
 } from "lucide-react";
 import Image from "next/image";
 import { redirect, usePathname } from "next/navigation";
@@ -30,6 +32,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { authClient } from "@/lib/auth-client";
+import { usePermissions } from "@/hooks/use-permissions";
 import { cn } from "@/lib/utils";
 
 // Menu items.
@@ -56,9 +59,24 @@ const items = [
   },
 ];
 
+// Menu items apenas para admins
+const adminItems = [
+  {
+    title: "Gerenciar Usuários",
+    url: "/users",
+    icon: UserCog,
+  },
+  {
+    title: "Configurações",
+    url: "/users/settings",
+    icon: Settings,
+  },
+];
+
 export function AppSidebar() {
   const pathname = usePathname();
   const session = authClient.useSession();
+  const { isAdmin } = usePermissions();
   const handleSignOut = async () => {
     await authClient.signOut();
     redirect("/authentication");
@@ -75,7 +93,7 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Application</SidebarGroupLabel>
+          <SidebarGroupLabel>Aplicação</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => (
@@ -97,6 +115,33 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+
+        {/* Menu apenas para administradores */}
+        {isAdmin && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Administração</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {adminItems.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      className={cn(
+                        pathname === item.url && "bg-gray-100",
+                        "hover:bg-gray-100",
+                      )}
+                    >
+                      <a href={item.url}>
+                        <item.icon />
+                        <span>{item.title}</span>
+                      </a>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
       </SidebarContent>
       <SidebarFooter className="border-t border-gray-200 p-4">
         <SidebarMenu>

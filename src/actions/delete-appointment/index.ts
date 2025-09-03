@@ -2,12 +2,11 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import z from "zod";
 
 import { db } from "@/db";
 import { appointmentsTable } from "@/db/schema";
-import { auth } from "@/lib/auth";
+import { requireAdminClinicAccess } from "@/lib/permissions";
 import { actionClient } from "@/lib/safe-action";
 
 const deleteAppointmentSchema = z.object({
@@ -17,16 +16,26 @@ const deleteAppointmentSchema = z.object({
 export const deleteAppointment = actionClient
   .schema(deleteAppointmentSchema)
   .action(async ({ parsedInput }) => {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
+    // Verifica se o usuário é admin e tem acesso à clínica
+    const user = await requireAdminClinicAccess();
 
-    if (!session?.user) {
-      throw new Error("Não autorizado");
+    if (!user.clinic?.id) {
+      throw new Error("Clínica não encontrada");
     }
 
-    if (!session?.user.clinic?.id) {
-      throw new Error("Clínica não encontrada");
+    // Verifica se o agendamento pertence à clínica do usuário
+    const appointment = await db.query.appointmentsTable.findFirst({
+      where: eq(appointmentsTable.id, parsedInput.id),
+    });
+
+    if (!appointment) {
+      throw new Error("Agendamento não encontrado");
+    }
+
+    if (appointment.clinicId !== user.clinic.id) {
+      throw new Error(
+        "Não autorizado - agendamento não pertence à sua clínica",
+      );
     }
 
     await db
@@ -34,4 +43,6 @@ export const deleteAppointment = actionClient
       .where(eq(appointmentsTable.id, parsedInput.id));
 
     revalidatePath("/appointments");
+
+    return { success: "Agendamento deletado com sucesso" };
   });

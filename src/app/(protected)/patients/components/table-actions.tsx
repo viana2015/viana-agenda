@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { deletePatient } from "@/actions/delete-patient";
+import { usePermissions } from "@/hooks/use-permissions";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,6 +35,7 @@ type Patient = typeof patientsTable.$inferSelect;
 
 const PatientTableActions = ({ patient }: { patient: Patient }) => {
   const router = useRouter();
+  const { canDelete } = usePermissions();
   const [isUpsertPatientDialogOpen, setIsUpsertPatientDialogOpen] =
     useState(false);
 
@@ -72,29 +74,37 @@ const PatientTableActions = ({ patient }: { patient: Patient }) => {
             <EditIcon className="mr-2 h-4 w-4 text-blue-500" />
             Editar
           </DropdownMenuItem>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                <TrashIcon className="mr-2 h-4 w-4 text-red-500" />
-                Excluir
-              </DropdownMenuItem>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Tem certeza?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Esta ação não pode ser desfeita. Isso deletará permanentemente
-                  o paciente {patient.name} e todos os seus dados.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDeletePatient}>
-                  Deletar
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          {canDelete() ? (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                  <TrashIcon className="mr-2 h-4 w-4 text-red-500" />
+                  Excluir
+                </DropdownMenuItem>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Tem certeza?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Esta ação não pode ser desfeita. Isso deletará
+                    permanentemente o paciente {patient.name} e todos os seus
+                    dados.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleDeletePatient}>
+                    Deletar
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          ) : (
+            <DropdownMenuItem disabled className="opacity-50">
+              <TrashIcon className="mr-2 h-4 w-4 text-gray-400" />
+              Excluir (Apenas admins)
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
       <UpsertPatientForm

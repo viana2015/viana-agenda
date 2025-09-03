@@ -17,6 +17,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { usePermissions } from "@/hooks/use-permissions";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -40,6 +41,7 @@ interface DoctorCardProps {
 
 const DoctorCard = ({ doctor }: DoctorCardProps) => {
   const router = useRouter();
+  const { canDelete } = usePermissions();
   const [isUpsertDoctorDialogOpen, setIsUpsertDoctorDialogOpen] =
     useState(false);
 
@@ -99,7 +101,7 @@ const DoctorCard = ({ doctor }: DoctorCardProps) => {
       <CardContent className="flex flex-col gap-3">
         {/* Disponibilidade por dia */}
         <div className="space-y-2">
-          <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+          <p className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
             Disponibilidade
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -126,7 +128,7 @@ const DoctorCard = ({ doctor }: DoctorCardProps) => {
 
         {/* Preço */}
         <div className="border-t pt-2">
-          <p className="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase">
+          <p className="text-muted-foreground mb-2 text-xs font-medium uppercase tracking-wide">
             Valor da consulta
           </p>
           <Badge variant="outline" className="w-fit">
@@ -150,31 +152,38 @@ const DoctorCard = ({ doctor }: DoctorCardProps) => {
             isOpen={isUpsertDoctorDialogOpen}
           />
         </Dialog>
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button variant={"destructive"} className="w-full">
-              <TrashIcon className="mr-1" />
-              Excluir
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>
-                Tem certeza que deseja deletar o médico?
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                Esta ação não pode ser revertida. Isso irá deletar o médico
-                permanentemente e seus agendamentos.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancelar</AlertDialogCancel>
-              <AlertDialogAction onClick={handleDeleteDoctor}>
-                Deletar
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        {canDelete() ? (
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant={"destructive"} className="w-full">
+                <TrashIcon className="mr-1" />
+                Excluir
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  Tem certeza que deseja deletar o médico?
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  Esta ação não pode ser revertida. Isso irá deletar o médico
+                  permanentemente e seus agendamentos.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteDoctor}>
+                  Deletar
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        ) : (
+          <Button variant="outline" disabled className="w-full opacity-50">
+            <TrashIcon className="mr-1 h-4 w-4" />
+            Excluir (Apenas admins)
+          </Button>
+        )}
       </CardFooter>
     </Card>
   );

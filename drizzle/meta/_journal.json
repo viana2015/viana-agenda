@@ -15,6 +15,13 @@
       "when": 1755101780276,
       "tag": "0001_natural_mauler",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1756926985454,
+      "tag": "0002_square_galactus",
+      "breakpoints": true
     }
   ]
 }
