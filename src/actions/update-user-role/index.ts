@@ -11,7 +11,7 @@ import { actionClient } from "@/lib/safe-action";
 
 const updateUserRoleSchema = z.object({
   userId: z.string().min(1, "ID do usuário é obrigatório"),
-  role: z.enum(["admin", "user"]),
+  role: z.enum(["super_admin", "clinic_admin", "user"]),
 });
 
 export const updateUserRole = actionClient
@@ -46,7 +46,13 @@ export const updateUserRole = actionClient
     revalidatePath("/users");
     revalidatePath("/dashboard");
 
+    const roleLabels = {
+      super_admin: "Super Administrador",
+      clinic_admin: "Administrador da Clínica",
+      user: "Funcionário",
+    };
+
     return {
-      success: `Role do usuário ${targetUser.name} alterado para ${role === "admin" ? "Administrador" : "Usuário"} com sucesso`,
+      success: `Role do usuário ${targetUser.name} alterado para ${roleLabels[role]} com sucesso`,
     };
   });

@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { customSession } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
+import { hash, compare } from "bcryptjs";
 
 import { db } from "@/db";
 import * as schema from "@/db/schema";
@@ -57,5 +58,19 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
+    password: {
+      hash: async (password: string) => {
+        return await hash(password, 12);
+      },
+      verify: async ({
+        password,
+        hash: passwordHash,
+      }: {
+        password: string;
+        hash: string;
+      }) => {
+        return await compare(password, passwordHash);
+      },
+    },
   },
 });

@@ -13,7 +13,11 @@ import {
 } from "drizzle-orm/pg-core";
 
 // Enum para roles de usuário
-export const userRoleEnum = pgEnum("user_role", ["admin", "user"]);
+export const userRoleEnum = pgEnum("user_role", [
+  "super_admin",
+  "clinic_admin",
+  "user",
+]);
 
 export const usersTables = pgTable("users", {
   id: text("id").primaryKey(),
@@ -73,6 +77,7 @@ export const verificationsTables = pgTable("verifications", {
 export const clinicsTable = pgTable("clinics", {
   id: uuid("id").defaultRandom().primaryKey(),
   name: text("name").notNull(),
+  description: text("description"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()

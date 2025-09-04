@@ -137,8 +137,9 @@ export function UsersDataTable({ users }: UsersDataTableProps) {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todas as roles</SelectItem>
-              <SelectItem value="admin">Administrador</SelectItem>
-              <SelectItem value="user">Usuário</SelectItem>
+              <SelectItem value="super_admin">Super Admin</SelectItem>
+              <SelectItem value="clinic_admin">Admin Clínica</SelectItem>
+              <SelectItem value="user">Funcionário</SelectItem>
             </SelectContent>
           </Select>
 

@@ -8,8 +8,13 @@ import {
   Stethoscope,
   Users,
   UserCog,
+  Building2,
+  UserPlus,
+  Link as LinkIcon,
+  Shield,
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { redirect, usePathname } from "next/navigation";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -59,24 +64,48 @@ const items = [
   },
 ];
 
-// Menu items apenas para admins
-const adminItems = [
+// Menu items para Super Admin
+const superAdminItems = [
+  {
+    title: "Cadastrar Usuário",
+    url: "/super-admin/register-user",
+    icon: UserPlus,
+  },
+  {
+    title: "Cadastrar Clínica",
+    url: "/super-admin/register-clinic",
+    icon: Building2,
+  },
+  {
+    title: "Gerenciar Associações",
+    url: "/super-admin/manage-associations",
+    icon: LinkIcon,
+  },
   {
     title: "Gerenciar Usuários",
     url: "/users",
     icon: UserCog,
   },
+];
+
+// Menu items para Clinic Admin
+const clinicAdminItems = [
   {
-    title: "Configurações",
-    url: "/users/settings",
-    icon: Settings,
+    title: "Cadastrar Funcionário",
+    url: "/clinic/register-employee",
+    icon: UserPlus,
+  },
+  {
+    title: "Gerenciar Funcionários",
+    url: "/clinic/manage-employees",
+    icon: Users,
   },
 ];
 
 export function AppSidebar() {
   const pathname = usePathname();
   const session = authClient.useSession();
-  const { isAdmin } = usePermissions();
+  const { isAdmin, isSuperAdmin, isClinicAdmin } = usePermissions();
   const handleSignOut = async () => {
     await authClient.signOut();
     redirect("/authentication");
@@ -105,10 +134,10 @@ export function AppSidebar() {
                       "hover:bg-gray-100",
                     )}
                   >
-                    <a href={item.url}>
+                    <Link href={item.url}>
                       <item.icon />
                       <span>{item.title}</span>
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -116,13 +145,16 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Menu apenas para administradores */}
-        {isAdmin && (
+        {/* Menu para Super Admin */}
+        {isSuperAdmin() && (
           <SidebarGroup>
-            <SidebarGroupLabel>Administração</SidebarGroupLabel>
+            <SidebarGroupLabel className="flex items-center gap-2">
+              <Shield className="h-4 w-4 text-red-500" />
+              Super Admin
+            </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {adminItems.map((item) => (
+                {superAdminItems.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       asChild
@@ -131,10 +163,40 @@ export function AppSidebar() {
                         "hover:bg-gray-100",
                       )}
                     >
-                      <a href={item.url}>
+                      <Link href={item.url}>
                         <item.icon />
                         <span>{item.title}</span>
-                      </a>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        {/* Menu para Clinic Admin */}
+        {isClinicAdmin() && (
+          <SidebarGroup>
+            <SidebarGroupLabel className="flex items-center gap-2">
+              <Shield className="h-4 w-4 text-orange-500" />
+              Admin da Clínica
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {clinicAdminItems.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      className={cn(
+                        pathname === item.url && "bg-gray-100",
+                        "hover:bg-gray-100",
+                      )}
+                    >
+                      <Link href={item.url}>
+                        <item.icon />
+                        <span>{item.title}</span>
+                      </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}

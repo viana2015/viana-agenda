@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 
-export type UserRole = "admin" | "user";
+export type UserRole = "super_admin" | "clinic_admin" | "user";
 
 export interface SessionUser {
   id: string;
@@ -18,17 +18,34 @@ export interface SessionUser {
  * Verifica se o usuário tem uma role específica
  */
 export function hasRole(userRole: UserRole, requiredRole: UserRole): boolean {
-  if (requiredRole === "admin") {
-    return userRole === "admin";
-  }
-  return true; // Qualquer usuário pode ter role 'user'
+  const roleHierarchy: Record<UserRole, number> = {
+    super_admin: 3,
+    clinic_admin: 2,
+    user: 1,
+  };
+
+  return roleHierarchy[userRole] >= roleHierarchy[requiredRole];
 }
 
 /**
- * Verifica se o usuário é administrador
+ * Verifica se o usuário é administrador (qualquer nível)
  */
 export function isAdmin(userRole: UserRole): boolean {
-  return userRole === "admin";
+  return userRole === "super_admin" || userRole === "clinic_admin";
+}
+
+/**
+ * Verifica se o usuário é super administrador
+ */
+export function isSuperAdmin(userRole: UserRole): boolean {
+  return userRole === "super_admin";
+}
+
+/**
+ * Verifica se o usuário é administrador de clínica
+ */
+export function isClinicAdmin(userRole: UserRole): boolean {
+  return userRole === "clinic_admin";
 }
 
 /**
@@ -62,7 +79,7 @@ export async function requireRole(
 }
 
 /**
- * Middleware para verificar se o usuário é administrador
+ * Middleware para verificar se o usuário é administrador (qualquer nível)
  */
 export async function requireAdmin(): Promise<SessionUser> {
   const user = await requireAuth();
@@ -70,6 +87,36 @@ export async function requireAdmin(): Promise<SessionUser> {
   if (!isAdmin(user.role)) {
     throw new Error(
       "Não autorizado - apenas administradores podem realizar esta ação",
+    );
+  }
+
+  return user;
+}
+
+/**
+ * Middleware para verificar se o usuário é super administrador
+ */
+export async function requireSuperAdmin(): Promise<SessionUser> {
+  const user = await requireAuth();
+
+  if (!isSuperAdmin(user.role)) {
+    throw new Error(
+      "Não autorizado - apenas super administradores podem realizar esta ação",
+    );
+  }
+
+  return user;
+}
+
+/**
+ * Middleware para verificar se o usuário é administrador de clínica
+ */
+export async function requireClinicAdmin(): Promise<SessionUser> {
+  const user = await requireAuth();
+
+  if (!isClinicAdmin(user.role) && !isSuperAdmin(user.role)) {
+    throw new Error(
+      "Não autorizado - apenas administradores de clínica podem realizar esta ação",
     );
   }
 

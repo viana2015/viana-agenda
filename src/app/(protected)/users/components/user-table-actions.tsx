@@ -54,7 +54,9 @@ export function UserTableActions({ user }: UserTableActionsProps) {
     },
   });
 
-  const handleRoleChange = (newRole: "admin" | "user") => {
+  const handleRoleChange = (
+    newRole: "super_admin" | "clinic_admin" | "user",
+  ) => {
     updateRoleAction.execute({
       userId: user.id,
       role: newRole,
@@ -89,67 +91,77 @@ export function UserTableActions({ user }: UserTableActionsProps) {
         {/* Alterar role apenas se não for o usuário atual */}
         {canChangeRole && (
           <>
-            {user.role === "user" ? (
+            {user.role === "user" && (
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                    <Shield className="mr-2 h-4 w-4 text-green-500" />
-                    Promover para Admin
+                    <Shield className="mr-2 h-4 w-4 text-orange-500" />
+                    Promover para Admin da Clínica
                   </DropdownMenuItem>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>
-                      Promover para Administrador?
+                      Promover para Admin da Clínica?
                     </AlertDialogTitle>
                     <AlertDialogDescription>
                       Isso dará ao usuário <strong>{user.name}</strong> acesso
-                      total ao sistema, incluindo a capacidade de gerenciar
-                      outros usuários e excluir dados.
+                      administrativo à clínica, incluindo a capacidade de
+                      gerenciar funcionários e excluir dados da clínica.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Cancelar</AlertDialogCancel>
                     <AlertDialogAction
-                      onClick={() => handleRoleChange("admin")}
-                      className="bg-green-600 hover:bg-green-700"
+                      onClick={() => handleRoleChange("clinic_admin")}
+                      className="bg-orange-600 hover:bg-orange-700"
                     >
                       Promover
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
-            ) : (
+            )}
+
+            {user.role === "clinic_admin" && (
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                    <User className="mr-2 h-4 w-4 text-orange-500" />
-                    Remover privilégios de Admin
+                    <User className="mr-2 h-4 w-4 text-blue-500" />
+                    Rebaixar para Funcionário
                   </DropdownMenuItem>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>
-                      Remover privilégios de Administrador?
+                      Rebaixar para Funcionário?
                     </AlertDialogTitle>
                     <AlertDialogDescription>
                       Isso removerá os privilégios administrativos do usuário{" "}
                       <strong>{user.name}</strong>. Ele não poderá mais
-                      gerenciar usuários ou excluir dados.
+                      gerenciar funcionários ou excluir dados.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Cancelar</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={() => handleRoleChange("user")}
-                      className="bg-orange-600 hover:bg-orange-700"
+                      className="bg-blue-600 hover:bg-blue-700"
                     >
-                      Remover privilégios
+                      Rebaixar
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
             )}
+
+            {user.role === "super_admin" &&
+              currentUser?.role === "super_admin" && (
+                <DropdownMenuItem disabled className="opacity-50">
+                  <Shield className="mr-2 h-4 w-4 text-red-500" />
+                  Super Admin (Imutável)
+                </DropdownMenuItem>
+              )}
           </>
         )}
 

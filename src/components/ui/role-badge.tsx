@@ -8,13 +8,18 @@ interface RoleBadgeProps {
 }
 
 const roleConfig = {
-  admin: {
-    label: "Administrador",
+  super_admin: {
+    label: "Super Admin",
     variant: "destructive" as const,
     icon: Shield,
   },
+  clinic_admin: {
+    label: "Admin Clínica",
+    variant: "default" as const,
+    icon: Shield,
+  },
   user: {
-    label: "Usuário",
+    label: "Funcionário",
     variant: "secondary" as const,
     icon: User,
   },

@@ -32,7 +32,14 @@ export function AdminDashboard({ users }: AdminDashboardProps) {
 
   // Estatísticas calculadas
   const totalUsers = users.length;
-  const adminUsers = users.filter((u) => u.role === "admin").length;
+  const adminUsers = users.filter(
+    (u) => u.role === "super_admin" || u.role === "clinic_admin",
+  ).length;
+  const superAdminUsers = users.filter((u) => u.role === "super_admin").length;
+  const clinicAdminUsers = users.filter(
+    (u) => u.role === "clinic_admin",
+  ).length;
+  const regularUsers = users.filter((u) => u.role === "user").length;
   const verifiedUsers = users.filter((u) => u.emailVerified).length;
   const pendingUsers = totalUsers - verifiedUsers;
 

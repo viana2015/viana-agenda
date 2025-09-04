@@ -15,13 +15,26 @@ export const createCLinic = async (name: string) => {
     throw new Error("Não autorizado");
   }
 
-  // Cria o clínica
-  const [clinic] = await db.insert(clinicsTable).values({ name }).returning();
+  console.log("🔍 Debug createCLinic:");
+  console.log("   User ID:", session.user.id);
+  console.log("   User ID type:", typeof session.user.id);
+  console.log("   Clinic name:", name);
 
-  // Associo o usuário logado a clinica criada pelo mesmo.
-  await db.insert(usersToClinicsTable).values({
-    userId: session.user.id,
-    clinicId: clinic.id,
-  });
-  return clinic;
+  try {
+    // Cria o clínica
+    const [clinic] = await db.insert(clinicsTable).values({ name }).returning();
+    console.log("   Clinic created:", clinic.id);
+
+    // Associo o usuário logado a clinica criada pelo mesmo.
+    await db.insert(usersToClinicsTable).values({
+      userId: session.user.id,
+      clinicId: clinic.id,
+    });
+    console.log("   Association created successfully");
+
+    return clinic;
+  } catch (error) {
+    console.error("❌ Error in createCLinic:", error);
+    throw error;
+  }
 };
